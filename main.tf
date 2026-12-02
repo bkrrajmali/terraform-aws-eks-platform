@@ -33,6 +33,7 @@ module "eks" {
 
   enable_oidc          = var.enable_oidc
   admin_principal_arns = var.admin_principal_arns
+  addons               = var.eks_addons
 
   tags = var.tags
 }

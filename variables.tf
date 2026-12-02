@@ -123,3 +123,46 @@ variable "user_node_group" {
     error_message = "user_node_group must satisfy min_size <= desired_size <= max_size."
   }
 }
+
+###############################################################################
+# Add-ons
+###############################################################################
+
+variable "eks_addons" {
+  description = "Plain EKS add-ons (no IRSA role or settings). metrics-server feeds the HorizontalPodAutoscaler."
+  type        = list(string)
+  default     = ["vpc-cni", "kube-proxy", "coredns", "eks-pod-identity-agent", "metrics-server"]
+}
+
+###############################################################################
+# eks-orders-platform application (apps.tf)
+###############################################################################
+
+variable "app_ecr_repositories" {
+  description = "One ECR repository per service."
+  type        = list(string)
+  default     = ["orders-api", "inventory-api"]
+}
+
+variable "app_github_repository" {
+  description = "\"owner/repo\" of the application repo whose main branch may deploy (case-sensitive)."
+  type        = string
+}
+
+variable "app_github_branch" {
+  description = "Only workflows on this branch of the app repo may assume the deploy role."
+  type        = string
+  default     = "main"
+}
+
+variable "app_deploy_kubernetes_group" {
+  description = "Kubernetes group the deploy role maps to. The app repo's k8s/deployer-rbac.yaml binds it to a Role in the app namespace."
+  type        = string
+  default     = "shop-deployers"
+}
+
+variable "create_github_oidc_provider" {
+  description = "false if the account already has the token.actions.githubusercontent.com provider (it does if this repo's own workflow uses OIDC)."
+  type        = bool
+  default     = false
+}
