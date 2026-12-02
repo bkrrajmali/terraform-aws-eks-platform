@@ -68,3 +68,36 @@ output "ecr_repository_url" {
   description = "Prefix image tags with this."
   value       = module.ecr.repository_url
 }
+
+###############################################################################
+# eks-orders-platform application (read by the app repo's scripts)
+###############################################################################
+
+output "app_ecr_repository_urls" {
+  value = { for k, r in module.app_ecr : k => r.repository_url }
+}
+
+output "alb_controller_role_arn" {
+  value = module.irsa_alb_controller.role_arn
+}
+
+output "otel_collector_role_arn" {
+  value = module.irsa_otel_collector.role_arn
+}
+
+output "cloudwatch_agent_role_arn" {
+  value = module.irsa_cloudwatch_agent.role_arn
+}
+
+output "cloudwatch_log_group_application" {
+  value = "/aws/containerinsights/${module.eks.cluster_name}/application"
+}
+
+output "app_deploy_role_arn" {
+  description = "Set as the AWS_ROLE_ARN variable in the app repo (Settings -> Secrets and variables -> Actions -> Variables)."
+  value       = module.app_deploy_role.role_arn
+}
+
+output "app_deploy_allowed_subject" {
+  value = module.app_deploy_role.allowed_subject
+}

@@ -16,8 +16,10 @@ node_kubernetes_version = "1.37"
 
 enable_oidc = true
 
-# Add your own IAM user/role ARN here so you can run kubectl.
-admin_principal_arns = []
+# Add your own IAM user/role ARN here so you can run kubectl from your desktop
+# (the cluster creator is the GitHub Actions role, so your user isn't admin by default):
+# admin_principal_arns = ["arn:aws:iam::<ACCOUNT_ID>:user/terraform"]
+admin_principal_arns = ["arn:aws:iam::175157388210:user/terraform"]
 
 vpc_name        = "eks-vpc"
 vpc_cidr        = "10.0.0.0/16"
@@ -33,11 +35,22 @@ system_node_group = {
   disk_size      = 30
 }
 
+# 2 user nodes: the Prometheus stack, OTel, CloudWatch agent and both apps
+# don't fit on one t3.medium (pod-count limit of 17 per node).
 user_node_group = {
   name           = "user"
   instance_types = ["t3.medium"]
-  min_size       = 1
+  min_size       = 2 # the module ignores desired_size changes, so min_size forces the scale-up
   max_size       = 3
-  desired_size   = 1
+  desired_size   = 2
   disk_size      = 30
 }
+
+###############################################################################
+# eks-orders-platform application (apps.tf)
+###############################################################################
+
+app_github_repository = "bkrrajmali/eks-orders-platform"
+app_github_branch     = "main"
+# app_ecr_repositories      = ["orders-api", "inventory-api"]   # default
+# create_github_oidc_provider = false                           # default: reuse the existing provider
